@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>象棋对局</title>
+    <meta name="description" content="可直接打开的网页象棋游戏，支持双人对弈、人机模式、合法走法提示、悔棋和翻转棋盘。">
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="%23dfb96d"/><circle cx="32" cy="32" r="22" fill="%23f4d68a" stroke="%23b8212d" stroke-width="4"/><text x="32" y="42" text-anchor="middle" font-size="28" font-family="serif" font-weight="700" fill="%23b8212d">象</text></svg>'>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="game-area" aria-label="象棋棋盘">
+        <div class="status-row">
+          <div>
+            <p class="eyebrow">Xiangqi</p>
+            <h1>象棋对局</h1>
+          </div>
+          <div class="turn-pill" id="turnPill">红方走棋</div>
+        </div>
+
+        <div class="board-wrap" id="boardWrap">
+          <svg class="board-lines" viewBox="0 0 900 1000" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="paperNoise">
+                <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"></feTurbulence>
+                <feColorMatrix type="saturate" values="0.18"></feColorMatrix>
+                <feBlend mode="multiply" in2="SourceGraphic"></feBlend>
+              </filter>
+            </defs>
+            <rect x="18" y="18" width="864" height="964" rx="8" class="board-paper"></rect>
+            <path class="grid-line" d="M50 50H850 M50 150H850 M50 250H850 M50 350H850 M50 450H850 M50 550H850 M50 650H850 M50 750H850 M50 850H850 M50 950H850"></path>
+            <path class="grid-line" d="M50 50V950 M850 50V950 M150 50V450 M150 550V950 M250 50V450 M250 550V950 M350 50V450 M350 550V950 M450 50V450 M450 550V950 M550 50V450 M550 550V950 M650 50V450 M650 550V950 M750 50V450 M750 550V950"></path>
+            <path class="grid-line" d="M350 50L550 250 M550 50L350 250 M350 750L550 950 M550 750L350 950"></path>
+            <path class="mark-line" d="M128 238H145 M155 238H172 M138 228V245 M162 228V245 M728 238H745 M755 238H772 M738 228V245 M762 228V245 M128 738H145 M155 738H172 M138 728V745 M162 728V745 M728 738H745 M755 738H772 M738 728V745 M762 728V745 M28 338H45 M55 338H72 M38 328V345 M62 328V345 M228 338H245 M255 338H272 M238 328V345 M262 328V345 M428 338H445 M455 338H472 M438 328V345 M462 328V345 M628 338H645 M655 338H672 M638 328V345 M662 328V345 M828 338H845 M855 338H872 M838 328V345 M862 328V345 M28 638H45 M55 638H72 M38 628V645 M62 628V645 M228 638H245 M255 638H272 M238 628V645 M262 628V645 M428 638H445 M455 638H472 M438 628V645 M462 628V645 M628 638H645 M655 638H672 M638 628V645 M662 628V645 M828 638H845 M855 638H872 M838 628V645 M862 628V645"></path>
+            <text class="river-text" x="220" y="515">楚河</text>
+            <text class="river-text" x="570" y="515">汉界</text>
+          </svg>
+          <div class="target-layer" id="targetLayer"></div>
+          <div class="piece-layer" id="pieceLayer"></div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="对局信息">
+        <div class="control-strip">
+          <button class="action-btn" id="newGameBtn" type="button" title="新局"><span aria-hidden="true">↻</span><span>新局</span></button>
+          <button class="action-btn" id="undoBtn" type="button" title="悔棋"><span aria-hidden="true">↶</span><span>悔棋</span></button>
+          <button class="action-btn" id="flipBtn" type="button" title="翻转棋盘"><span aria-hidden="true">⇅</span><span>翻转</span></button>
+          <label class="mode-toggle" title="切换人机模式">
+            <input id="aiToggle" type="checkbox">
+            <span>人机</span>
+          </label>
+        </div>
+
+        <div class="info-band">
+          <div>
+            <p class="metric-label">局面</p>
+            <p class="metric-value" id="positionState">开局</p>
+          </div>
+          <div>
+            <p class="metric-label">回合</p>
+            <p class="metric-value" id="moveCount">0</p>
+          </div>
+        </div>
+
+        <section class="captures" aria-label="吃子记录">
+          <div>
+            <p class="section-title">红方吃子</p>
+            <div class="capture-row" id="redCaptures"></div>
+          </div>
+          <div>
+            <p class="section-title">黑方吃子</p>
+            <div class="capture-row" id="blackCaptures"></div>
+          </div>
+        </section>
+
+        <section class="move-history" aria-label="棋谱">
+          <div class="history-head">
+            <p class="section-title">棋谱</p>
+            <button class="copy-btn" id="copyFenBtn" type="button">复制 FEN</button>
+          </div>
+          <ol id="moveList" class="move-list"></ol>
+        </section>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script defer src="https://cdn.jsdelivr.net/gh/lengyanyu258/xiangqi.js@dev/xiangqi.min.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>
